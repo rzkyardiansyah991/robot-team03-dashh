@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dashboard Kontrol Robot Team 08</title>
+<title>Dashboard Kontrol Robot Team25</title>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"></script>
 <style>
 :root{
@@ -270,23 +270,38 @@ function connectMqtt(){
   addLog('Menghubungkan ke broker.hivemq.com...');
 
   cli = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
-    clientId: 'dash-' + Math.random().toString(16).slice(2,8),
-    reconnectPeriod: 2000,
-    keepalive: 15
-  });
+  clientId: 'dash-team25-' + Math.random().toString(16).slice(2,8),
+  reconnectPeriod: 1000,
+  connectTimeout: 5000,
+  keepalive: 10,
+  clean: true,
+  resubscribe: true
+});
 
-  cli.on('connect', () => {
-    $('conn').textContent = 'Server OK (Menunggu ESP32)';
-    $('conn').className = 'st warn';
-    addLog('Terhubung ke Server MQTT. Topik: ' + base);
-    cli.subscribe(['tel','state','log','status'].map(k => base + '/' + k));
-  });
+ cli.on('connect', () => {
+  $('conn').textContent = 'Server OK (Menunggu ESP32)';
+  $('conn').className = 'st warn';
 
-  cli.on('close', () => {
-    espOnline = false;
-    $('conn').textContent = 'Broker Terputus';
-    $('conn').className = 'st bad';
-  });
+  addLog('Terhubung ke Server MQTT. Topik: ' + base);
+
+  cli.subscribe(
+    ['tel', 'state', 'log', 'status'].map(k => base + '/' + k)
+  );
+});
+
+cli.on('reconnect', () => {
+  $('conn').textContent = 'Menghubungkan ulang MQTT...';
+  $('conn').className = 'st warn';
+});
+
+cli.on('offline', () => {
+  $('conn').textContent = 'Server MQTT Offline';
+  $('conn').className = 'st err';
+});
+
+cli.on('error', (err) => {
+  console.log('MQTT Error:', err);
+});
 
   cli.on('message', (topic, payload) => {
     const k = topic.slice(base.length + 1);
@@ -346,7 +361,7 @@ $('pinInput').addEventListener('keydown', e => { if(e.key === 'Enter') connectMq
 $('btnWifi').onclick = () => {
   if(confirm('Buka mode ganti hotspot (WiFiManager) pada ESP32 sekarang?')){
     pub('cmd', 'resetwifi');
-    addLog('Perintah ganti WiFi dikirim. Sambungkan HP ke WiFi: Robot-Team08-WiFi');
+    addLog('Perintah ganti WiFi dikirim. Sambungkan HP ke WiFi: Robot-Team25-WiFi');
   }
 };
 
